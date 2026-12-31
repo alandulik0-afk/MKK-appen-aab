@@ -3,18 +3,18 @@ package se.mkk.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Store
+import androidx.compose.material.icons.filled.Business
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -23,7 +23,8 @@ import androidx.compose.ui.unit.sp
 
 private val Navy = Color(0xFF07152E)
 private val Blue = Color(0xFF1769E0)
-private val SurfaceDark = Color(0xFF102342)
+private val Panel = Color(0xFF102342)
+private val Muted = Color(0xFFB8C7DC)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,42 +33,45 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private data class Tab(val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
+
 @Composable
 private fun MittMkkApp() {
+    val tabs = listOf(
+        Tab("Hem", Icons.Default.Home),
+        Tab("MKP", Icons.Default.AccountBalanceWallet),
+        Tab("Kort", Icons.Default.CreditCard),
+        Tab("Butik", Icons.Default.Store),
+        Tab("Tjänster", Icons.Default.Business)
+    )
     var selected by remember { mutableStateOf("Hem") }
-    MaterialTheme(
-        colorScheme = darkColorScheme(
-            primary = Color(0xFF69A7FF),
-            background = Navy,
-            surface = SurfaceDark,
-            onBackground = Color.White,
-            onSurface = Color.White
-        )
-    ) {
+
+    MaterialTheme(colorScheme = darkColorScheme(
+        primary = Color(0xFF80B7FF),
+        background = Navy,
+        surface = Panel,
+        onBackground = Color.White,
+        onSurface = Color.White
+    )) {
         Scaffold(
             containerColor = Navy,
             bottomBar = {
-                NavigationBar(containerColor = SurfaceDark) {
-                    val tabs = listOf(
-                        Triple("Hem", Icons.Default.Home, "Hem"),
-                        Triple("MKP", Icons.Default.AccountBalanceWallet, "MKP"),
-                        Triple("Kort", Icons.Default.CreditCard, "Kort"),
-                        Triple("Butik", Icons.Default.Store, "Butik")
-                    )
-                    tabs.forEach { (label, icon, route) ->
+                NavigationBar(containerColor = Panel) {
+                    tabs.forEach { tab ->
                         NavigationBarItem(
-                            selected = selected == route,
-                            onClick = { selected = route },
-                            icon = { Icon(icon, contentDescription = label) },
-                            label = { Text(label) }
+                            selected = selected == tab.title,
+                            onClick = { selected = tab.title },
+                            icon = { Icon(tab.icon, contentDescription = tab.title) },
+                            label = { Text(tab.title) }
                         )
                     }
                 }
             }
         ) { padding ->
             LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding).padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp),
+                contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 item {
                     Text("MITT MKK", color = Color(0xFF80B7FF), fontSize = 13.sp, fontWeight = FontWeight.Bold)
@@ -77,25 +81,39 @@ private fun MittMkkApp() {
                     "Hem" -> {
                         item {
                             Card(
-                                colors = CardDefaults.cardColors(containerColor = Blue),
+                                modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(24.dp),
-                                modifier = Modifier.fillMaxWidth()
+                                colors = CardDefaults.cardColors(containerColor = Blue)
                             ) {
-                                Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    Text("Marsvinspay · MKP", color = Color.White)
-                                    Text("Ditt saldo", color = Color.White.copy(alpha = .8f))
-                                    Text("— MKP", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-                                    Text("Saldo visas när ett riktigt konto är anslutet.", color = Color.White.copy(alpha = .9f))
+                                Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                                    Text("MARSVINSPAY · MKP", color = Color.White, fontWeight = FontWeight.Bold)
+                                    Text("Tillgängligt saldo", color = Color.White.copy(alpha = .8f))
+                                    Text("— MKP", color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.Bold)
+                                    Text("Inget konto är anslutet.", color = Color.White.copy(alpha = .9f))
                                 }
                             }
                         }
-                        item { FeatureCard("Marsvinspay", "Kort och betalningsfunktioner") }
-                        item { FeatureCard("MKK Alert", "Viktiga meddelanden och aviseringar") }
-                        item { FeatureCard("MKK Store", "Tjänster och produkter") }
+                        item { FeatureCard("MKK Alert", "Aviseringar och viktiga meddelanden.") }
+                        item { FeatureCard("MKK Store", "Butik, produkter och beställningar.") }
+                        item { FeatureCard("Företag", "Företagsöversikt och terminalhantering.") }
                     }
-                    "MKP" -> item { FeatureCard("MKP – Marsvinspay", "Saldo och transaktioner visas när en säker kontotjänst är ansluten.") }
-                    "Kort" -> item { FeatureCard("Mitt MKK-kort", "Kortgränssnittet byggs här. Riktiga NFC-betalningar kräver en godkänd betalningsleverantör.") }
-                    "Butik" -> item { FeatureCard("MKK Store", "Butikens sortiment och beställningar kommer här.") }
+                    "MKP" -> {
+                        item { FeatureCard("Marsvinspay", "Saldo och transaktioner visas först när en säker MKP-tjänst är ansluten.") }
+                        item { FeatureCard("Transaktioner", "Ingen transaktionshistorik är tillgänglig.") }
+                    }
+                    "Kort" -> {
+                        item { FeatureCard("Mitt MKK-kort", "Kortöversikt och kortinställningar.") }
+                        item { FeatureCard("Kontaktlös betalning", "NFC-betalning är avstängd tills en godkänd betalningsleverantör och säker kortlösning finns.") }
+                    }
+                    "Butik" -> {
+                        item { FeatureCard("MKK Store", "Produktkatalog och beställningar.") }
+                        item { FeatureCard("Mina beställningar", "Dina beställningar visas här när butikstjänsten är ansluten.") }
+                    }
+                    "Tjänster" -> {
+                        item { FeatureCard("Försäkringskassan", "VAB och sjukanmälan. Kräver säker officiell inloggning och godkänd integration.") }
+                        item { FeatureCard("Skatteverket", "Skatteärenden och företagsinformation. Kräver säker officiell inloggning och godkänd integration.") }
+                        item { FeatureCard("MKK Företag", "Företagsprofil, personal och terminalöversikt.") }
+                    }
                 }
             }
         }
@@ -106,15 +124,12 @@ private fun MittMkkApp() {
 private fun FeatureCard(title: String, description: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = SurfaceDark),
+        colors = CardDefaults.cardColors(containerColor = Panel),
         shape = RoundedCornerShape(20.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Text(title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-            Text(description, color = Color(0xFFB8C7DC), fontSize = 14.sp)
+            Text(description, color = Muted, fontSize = 14.sp)
         }
     }
 }
